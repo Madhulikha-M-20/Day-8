@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+</head>
+<body>
+    <h1>Calculator</h1>
+    <pre>
+    Enter first Number
+    <input type="text" id="fnum">
+
+    Enter second Number
+    <input type="text" id="snum">
+
+    <button onclick="add()">Add</button>
+    <p id="result"></p>
+
+    <button onclick="sub()">Substraction</button>
+    <p id="result1"></p>
+
+    <button onclick="mul()">Multiplication</button>
+    <p id="result2"></p>
+
+    </pre>
+
+
+    <script>
+        function add(){
+        let a=document.getElementById("fnum").value;
+        let b=document.getElementById("snum").value;
+        let c=Number(a)+Number(b);
+        document.getElementById("result").innerHTML="Addition of two numbers is :"+c
+        }
+        function sub(){
+        let a=document.getElementById("fnum").value;
+        let b=document.getElementById("snum").value;
+        let c=Number(a)-Number(b);
+        document.getElementById("result1").innerHTML="Substraction of two numbers is :"+c
+
+        }
+        function mul(){
+        let a=document.getElementById("fnum").value;
+        let b=document.getElementById("snum").value;
+        let c=Number(a)*Number(b);
+        document.getElementById("result2").innerHTML="Multiplication of two numbers is :"+c
+
+        }
+
+
+
+    </script>
+</body>
+</html>

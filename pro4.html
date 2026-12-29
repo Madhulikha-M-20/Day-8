@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Js Objects</title>
+</head>
+<body>
+    <h2>Student information</h2>
+    <script>
+        const students=[
+            {
+                name:"Madhu",
+                age:"21",
+                email:"madhu@gmail.com"
+            },
+
+            {
+                name:"Shruthi",
+                age:"2",
+                email:"shruthi@gmail.com"
+            },
+
+            {
+                name:"Sahi",
+                age:"19",
+                email:"sahi@gmail.com"
+            },
+
+            {
+                name:"Vinnu",
+                age:"22",
+                email:"vinnu@gmail.com"
+            },
+
+            {
+                name:"Smriti",
+                age:"20",
+                email:"smriti@gmail.com"
+            }
+        ]
+        console.log(students)
+
+        console.log("name :"+students.name)
+        console.log("age :"+students.age)
+        console.log("email:"+students.email)
+
+        // document.write("name :"+students[2].name + "<br>");
+        // document.write("age :"+students.age[2] + "<br>");
+        // document.write("email :"+students.email[2] + "<br>");
+
+        for(let std of students){
+          document.write("name :"+std.name + "<br>");
+         document.write("age :"+std.age + "<br>");
+         document.write("email :"+std.email + "<br><hr>"); 
+        }
+
+    </script>
+</body>
+</html>

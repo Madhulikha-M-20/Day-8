@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#101812">
+    <title>Rock Paper Scissors — Handshake</title>
+    <style>
+        :root {
+            color-scheme: dark;
+            --page: #101812;
+            --panel: #19241c;
+            --panel-soft: #202d23;
+            --line: rgba(235, 244, 224, 0.1);
+            --text: #f3f4e9;
+            --muted: #9da99a;
+            --lime: #d3f36b;
+            --lime-dark: #25320e;
+            --coral: #ff8875;
+            --blue: #a4c7ff;
+            --radius: 22px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-width: 320px;
+            min-height: 100vh;
+            margin: 0;
+            padding: 28px 20px;
+            display: grid;
+            place-items: center;
+            color: var(--text);
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(119, 152, 59, 0.15), transparent 42%),
+                var(--page);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        .game {
+            width: min(100%, 680px);
+        }
+
+        .topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 13px;
+            font-weight: 750;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+        }
+
+        .brand-mark {
+            width: 30px;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            color: var(--page);
+            background: var(--lime);
+            font-size: 17px;
+            letter-spacing: 0;
+        }
+
+        .best-score {
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .best-score strong {
+            margin-left: 5px;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .intro {
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .eyebrow {
+            margin: 0 0 9px;
+            color: var(--lime);
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(32px, 7vw, 52px);
+            line-height: 1;
+            letter-spacing: -0.055em;
+        }
+
+        .subtitle {
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .scoreboard {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 14px;
+            padding: 18px 22px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(25, 36, 28, 0.88);
+        }
+
+        .score {
+            display: grid;
+            gap: 4px;
+        }
+
+        .score:last-child {
+            text-align: right;
+        }
+
+        .score-label {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .score-value {
+            font-size: 32px;
+            font-weight: 750;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .versus {
+            color: #647064;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+        }
+
+        .arena {
+            min-height: 238px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            justify-items: center;
+            gap: 10px;
+            padding: 25px 20px 20px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background:
+                radial-gradient(ellipse at 50% 100%, rgba(211, 243, 107, 0.055), transparent 52%),
+                var(--panel);
+        }
+
+        .fighter {
+            width: 100%;
+            display: grid;
+            justify-items: center;
+            gap: 12px;
+        }
+
+        .fighter-name {
+            color: var(--muted);
+            font-size: 11px;
+            font-weight: 750;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+        }
+
+        .hand {
+            width: clamp(76px, 18vw, 112px);
+            aspect-ratio: 1;
+            display: grid;
+            place-items: center;
+            border: 1px solid rgba(235, 244, 224, 0.08);
+            border-radius: 28px;
+            background: var(--panel-soft);
+            font-size: clamp(40px, 10vw, 58px);
+            transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
+        }
+
+        .hand.is-winner {
+            border-color: rgba(211, 243, 107, 0.5);
+            background: rgba(211, 243, 107, 0.1);
+            transform: translateY(-4px);
+        }
+
+        .hand.is-loser {
+            opacity: 0.58;
+        }
+
+        .arena-divider {
+            color: #566052;
+            font-size: 13px;
+            font-weight: 800;
+        }
+
+        .round-result {
+            grid-column: 1 / -1;
+            min-height: 22px;
+            margin: 1px 0 0;
+            color: var(--lime);
+            font-size: 14px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .choices-wrap {
+            margin-top: 21px;
+        }
+
+        .choose-label {
+            margin: 0 0 12px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 650;
+            text-align: center;
+        }
+
+        .choices {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .choice {
+            min-width: 0;
+            min-height: 92px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            color: var(--text);
+            background: var(--panel);
+            cursor: pointer;
+            transition: transform 150ms ease, border-color 150ms ease, background 150ms ease;
+        }
+
+        .choice:hover {
+            transform: translateY(-3px);
+            border-color: rgba(211, 243, 107, 0.55);
+            background: #222f24;
+        }
+
+        .choice:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        .choice:focus-visible,
+        .reset:focus-visible {
+            outline: 3px solid var(--lime);
+            outline-offset: 3px;
+        }
+
+        .choice-emoji {
+            font-size: 27px;
+            line-height: 1;
+        }
+
+        .choice-name {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .camera-panel {
+            margin-top: 20px;
+            padding: 18px;
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            background: rgba(25, 36, 28, 0.72);
+        }
+
+        .camera-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .camera-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 750;
+        }
+
+        .camera-description {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        .camera-button {
+            flex: 0 0 auto;
+            padding: 9px 13px;
+            border: 1px solid rgba(211, 243, 107, 0.32);
+            border-radius: 11px;
+            color: var(--lime);
+            background: rgba(211, 243, 107, 0.07);
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 750;
+        }
+
+        .camera-button:hover:not(:disabled) {
+            background: rgba(211, 243, 107, 0.14);
+        }
+
+        .camera-button:focus-visible {
+            outline: 3px solid var(--lime);
+            outline-offset: 3px;
+        }
+
+        .camera-button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
+
+        .camera-preview {
+            position: relative;
+            overflow: hidden;
+            margin-top: 14px;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            background: #0a0e0b;
+            aspect-ratio: 16 / 9;
+        }
+
+        .camera-preview[hidden] {
+            display: none;
+        }
+
+        .camera-preview video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .camera-status {
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .camera-status[data-state="ready"] {
+            color: var(--lime);
+        }
+
+        .camera-status[data-state="error"] {
+            color: var(--coral);
+        }
+
+        .game-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 17px;
+        }
+
+        .round-count,
+        .keyboard-hint {
+            margin: 0;
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .round-count strong {
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .reset {
+            padding: 8px 12px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            color: var(--muted);
+            background: transparent;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 650;
+            transition: color 150ms ease, border-color 150ms ease;
+        }
+
+        .reset:hover {
+            border-color: rgba(235, 244, 224, 0.3);
+            color: var(--text);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 22px 15px;
+            }
+
+            .topline {
+                margin-bottom: 24px;
+            }
+
+            .scoreboard {
+                gap: 10px;
+                padding: 16px;
+            }
+
+            .arena {
+                min-height: 215px;
+                padding: 20px 12px 16px;
+            }
+
+            .hand {
+                border-radius: 22px;
+            }
+
+            .choice {
+                min-height: 82px;
+                border-radius: 15px;
+            }
+
+            .game-footer {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="game">
+        <header class="topline">
+            <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span> Handshake</div>
+            <div class="best-score">Best streak <strong id="best-score">0</strong></div>
+        </header>
+
+        <section class="intro" aria-labelledby="game-title">
+            <p class="eyebrow">A classic face-off</p>
+            <h1 id="game-title">Rock Paper Scissors</h1>
+            <p class="subtitle">Make your move. Can you outsmart the computer?</p>
+        </section>
+
+        <section class="scoreboard" aria-label="Score">
+            <div class="score">
+                <span class="score-label">You</span>
+                <span class="score-value" id="player-score">0</span>
+            </div>
+            <span class="versus" aria-hidden="true">VS</span>
+            <div class="score">
+                <span class="score-label">Computer</span>
+                <span class="score-value" id="computer-score">0</span>
+            </div>
+        </section>
+
+        <section class="arena" aria-label="Round choices">
+            <div class="fighter">
+                <span class="fighter-name">You</span>
+                <div class="hand" id="player-hand" aria-label="Your choice">✊</div>
+            </div>
+            <span class="arena-divider" aria-hidden="true">VS</span>
+            <div class="fighter">
+                <span class="fighter-name">Computer</span>
+                <div class="hand" id="computer-hand" aria-label="Computer's choice">✊</div>
+            </div>
+            <p class="round-result" id="round-result" aria-live="polite">Choose your move to start!</p>
+        </section>
+
+        <section class="choices-wrap" aria-label="Choose your move">
+            <p class="choose-label">Pick your move</p>
+            <div class="choices">
+                <button class="choice" type="button" data-choice="rock" aria-label="Choose rock, keyboard shortcut 1">
+                    <span class="choice-emoji" aria-hidden="true">✊</span>
+                    <span class="choice-name">Rock <span aria-hidden="true">· 1</span></span>
+                </button>
+                <button class="choice" type="button" data-choice="paper" aria-label="Choose paper, keyboard shortcut 2">
+                    <span class="choice-emoji" aria-hidden="true">✋</span>
+                    <span class="choice-name">Paper <span aria-hidden="true">· 2</span></span>
+                </button>
+                <button class="choice" type="button" data-choice="scissors" aria-label="Choose scissors, keyboard shortcut 3">
+                    <span class="choice-emoji" aria-hidden="true">✌️</span>
+                    <span class="choice-name">Scissors <span aria-hidden="true">· 3</span></span>
+                </button>
+            </div>
+        </section>
+
+        <section class="camera-panel" aria-labelledby="camera-title">
+            <div class="camera-heading">
+                <div>
+                    <h2 class="camera-title" id="camera-title">Play with hand gestures</h2>
+                    <p class="camera-description">Show ✊ rock, ✋ paper, or ✌️ scissors and hold it steady to play.</p>
+                </div>
+                <button class="camera-button" id="camera-button" type="button">Enable camera</button>
+            </div>
+            <div class="camera-preview" id="camera-preview" hidden>
+                <video id="camera-video" autoplay muted playsinline aria-label="Live mirrored camera preview"></video>
+            </div>
+            <p class="camera-status" id="camera-status" role="status" aria-live="polite">Camera is off. Your video is processed on this device.</p>
+        </section>
+
+        <footer class="game-footer">
+            <p class="round-count">Round <strong id="round-count">0</strong></p>
+            <p class="keyboard-hint">Quick play: press 1, 2, or 3</p>
+            <button class="reset" id="reset-button" type="button">↻ &nbsp;Reset game</button>
+        </footer>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/hands.js" crossorigin="anonymous"></script>
+    <script>
+        const moves = {
+            rock: { emoji: "✊", beats: "scissors" },
+            paper: { emoji: "✋", beats: "rock" },
+            scissors: { emoji: "✌️", beats: "paper" }
+        };
+
+        const state = {
+            playerScore: 0,
+            computerScore: 0,
+            round: 0,
+            streak: 0,
+            bestStreak: 0
+        };
+
+        const playerHand = document.getElementById("player-hand");
+        const computerHand = document.getElementById("computer-hand");
+        const resultMessage = document.getElementById("round-result");
+        const cameraButton = document.getElementById("camera-button");
+        const cameraStatus = document.getElementById("camera-status");
+        const cameraPreview = document.getElementById("camera-preview");
+        const cameraVideo = document.getElementById("camera-video");
+        let cameraStream = null;
+        let handTracker = null;
+        let cameraActive = false;
+        let processingFrame = false;
+        let currentGesture = null;
+        let gestureStartedAt = 0;
+        let neutralStartedAt = 0;
+        let gestureLocked = false;
+
+        function setCameraStatus(message, stateName) {
+            cameraStatus.textContent = message;
+            cameraStatus.dataset.state = stateName || "idle";
+        }
+
+        function playRound(playerMove) {
+            const choices = Object.keys(moves);
+            const computerMove = choices[Math.floor(Math.random() * choices.length)];
+            const playerWon = moves[playerMove].beats === computerMove;
+            const computerWon = moves[computerMove].beats === playerMove;
+
+            state.round += 1;
+            if (playerWon) {
+                state.playerScore += 1;
+                state.streak += 1;
+                state.bestStreak = Math.max(state.bestStreak, state.streak);
+            } else if (computerWon) {
+                state.computerScore += 1;
+                state.streak = 0;
+            }
+
+            playerHand.textContent = moves[playerMove].emoji;
+            computerHand.textContent = moves[computerMove].emoji;
+            playerHand.classList.toggle("is-winner", playerWon);
+            playerHand.classList.toggle("is-loser", computerWon);
+            computerHand.classList.toggle("is-winner", computerWon);
+            computerHand.classList.toggle("is-loser", playerWon);
+
+            if (playerWon) {
+                resultMessage.textContent = `${capitalize(playerMove)} beats ${computerMove} — you win this round!`;
+            } else if (computerWon) {
+                resultMessage.textContent = `${capitalize(computerMove)} beats ${playerMove} — computer wins this round.`;
+            } else {
+                resultMessage.textContent = `It's a tie! You both chose ${playerMove}.`;
+            }
+
+            updateScoreboard();
+        }
+
+        function capitalize(word) {
+            return word.charAt(0).toUpperCase() + word.slice(1);
+        }
+
+        function updateScoreboard() {
+            document.getElementById("player-score").textContent = state.playerScore;
+            document.getElementById("computer-score").textContent = state.computerScore;
+            document.getElementById("round-count").textContent = state.round;
+            document.getElementById("best-score").textContent = state.bestStreak;
+        }
+
+        function recognizeGesture(landmarks) {
+            const extendedFingers = [
+                landmarks[8].y < landmarks[6].y,
+                landmarks[12].y < landmarks[10].y,
+                landmarks[16].y < landmarks[14].y,
+                landmarks[20].y < landmarks[18].y
+            ];
+            const [index, middle, ring, pinky] = extendedFingers;
+
+            if (!index && !middle && !ring && !pinky) return "rock";
+            if (index && middle && ring && pinky) return "paper";
+            if (index && middle && !ring && !pinky) return "scissors";
+            return null;
+        }
+
+        function onHandResults(results) {
+            if (!cameraActive) return;
+
+            const now = performance.now();
+            const landmarks = results.multiHandLandmarks && results.multiHandLandmarks[0];
+            const gesture = landmarks ? recognizeGesture(landmarks) : null;
+
+            if (!gesture) {
+                currentGesture = null;
+                gestureStartedAt = 0;
+                if (gestureLocked) {
+                    if (!neutralStartedAt) neutralStartedAt = now;
+                    if (now - neutralStartedAt >= 650) {
+                        gestureLocked = false;
+                        setCameraStatus("Hand detected — hold a gesture steady to play.", "ready");
+                    } else {
+                        setCameraStatus("Show a different gesture to play the next round.", "idle");
+                    }
+                } else {
+                    setCameraStatus(landmarks ? "Try rock, paper, or scissors." : "Show one hand to the camera.", "idle");
+                }
+                return;
+            }
+
+            neutralStartedAt = 0;
+            if (gestureLocked) {
+                setCameraStatus("Round played — show a different gesture to play again.", "idle");
+                return;
+            }
+
+            if (gesture !== currentGesture) {
+                currentGesture = gesture;
+                gestureStartedAt = now;
+            }
+
+            const holdDuration = now - gestureStartedAt;
+            if (holdDuration >= 900) {
+                gestureLocked = true;
+                playRound(gesture);
+                setCameraStatus(`${capitalize(gesture)} played! Show a different gesture to play again.`, "ready");
+            } else {
+                setCameraStatus(`Hold ${gesture} steady…`, "ready");
+            }
+        }
+
+        async function processCameraFrames() {
+            if (!cameraActive) return;
+
+            if (!processingFrame && cameraVideo.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+                processingFrame = true;
+                try {
+                    await handTracker.send({ image: cameraVideo });
+                } catch (error) {
+                    stopCamera();
+                    setCameraStatus(`Hand tracking stopped: ${error.message}`, "error");
+                    return;
+                } finally {
+                    processingFrame = false;
+                }
+            }
+
+            if (cameraActive) requestAnimationFrame(processCameraFrames);
+        }
+
+        async function startCamera() {
+            cameraButton.disabled = true;
+            setCameraStatus("Starting camera and hand tracking…", "idle");
+
+            try {
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error("Camera access requires a supported browser and a secure page (HTTPS or localhost).");
+                }
+                if (typeof Hands === "undefined") {
+                    throw new Error("Hand tracking could not load. Check your internet connection and try again.");
+                }
+
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: { facingMode: "user" }
+                });
+                cameraVideo.srcObject = cameraStream;
+                await cameraVideo.play();
+
+                handTracker = new Hands({
+                    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/${file}`
+                });
+                handTracker.setOptions({
+                    maxNumHands: 1,
+                    modelComplexity: 0,
+                    minDetectionConfidence: 0.7,
+                    minTrackingConfidence: 0.65
+                });
+                handTracker.onResults(onHandResults);
+
+                cameraActive = true;
+                currentGesture = null;
+                gestureStartedAt = 0;
+                neutralStartedAt = 0;
+                gestureLocked = false;
+                cameraPreview.hidden = false;
+                cameraButton.textContent = "Stop camera";
+                setCameraStatus("Show one hand to the camera.", "ready");
+                requestAnimationFrame(processCameraFrames);
+            } catch (error) {
+                stopCamera();
+                setCameraStatus(`Could not start camera: ${error.message}`, "error");
+            } finally {
+                cameraButton.disabled = false;
+            }
+        }
+
+        function stopCamera() {
+            cameraActive = false;
+            if (cameraStream) {
+                cameraStream.getTracks().forEach((track) => track.stop());
+                cameraStream = null;
+            }
+            cameraVideo.srcObject = null;
+            cameraPreview.hidden = true;
+            cameraButton.textContent = "Enable camera";
+            currentGesture = null;
+            gestureStartedAt = 0;
+            neutralStartedAt = 0;
+            gestureLocked = false;
+            if (handTracker) {
+                handTracker.close();
+                handTracker = null;
+            }
+        }
+
+        document.querySelectorAll(".choice").forEach((button) => {
+            button.addEventListener("click", () => playRound(button.dataset.choice));
+        });
+
+        cameraButton.addEventListener("click", () => {
+            if (cameraActive) {
+                stopCamera();
+                setCameraStatus("Camera is off. Your video is processed on this device.", "idle");
+            } else {
+                startCamera();
+            }
+        });
+
+        document.addEventListener("keydown", (event) => {
+            if (event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+            const keyMoves = { "1": "rock", "2": "paper", "3": "scissors" };
+            const move = keyMoves[event.key];
+            if (move) playRound(move);
+        });
+
+        document.getElementById("reset-button").addEventListener("click", () => {
+            state.playerScore = 0;
+            state.computerScore = 0;
+            state.round = 0;
+            state.streak = 0;
+            playerHand.textContent = "✊";
+            computerHand.textContent = "✊";
+            playerHand.classList.remove("is-winner", "is-loser");
+            computerHand.classList.remove("is-winner", "is-loser");
+            resultMessage.textContent = "Choose your move to start!";
+            updateScoreboard();
+        });
+
+        window.addEventListener("pagehide", stopCamera);
+    </script>
+</body>
+</html>

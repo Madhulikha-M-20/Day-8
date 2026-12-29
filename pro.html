@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        .highlight{
+            background-color: orange;
+            padding: 10px;
+            transform: scale(1.3);
+            border: 2px solid black;
+        }
+        .card{
+            display: inline-block;
+            width: 158px;
+            padding: 20px;
+            margin: 20px;
+            background-color: lightgray;
+            text-align: center;
+            border-radius: 10px;
+        }
+        .task{
+            text-decoration: line-through;
+
+        }
+    </style>
+    <title>javascript Dom practice</title>
+</head>
+<body>
+
+    <h1>hello </h1>
+    <div class="container">
+        <h1 id="title">
+            Student Dashboard
+        </h1>
+        <h2 id="message">Welcome Student</h2>
+        <input type="text" id="student" placeholder="enter your name">
+
+        <button onclick="showname()">show name</button>
+<br>
+
+<!-- 2.getElementByClassName() -->
+         <h2>My Subjects</h2>
+<div class="card">HTML</div>
+<div class="card">CSS</div>
+<div class="card">JavaScript</div>
+<div class="card">Java</div>
+
+<button onclick="heighlightCards()">Highlight Subjects</button>
+
+<!-- 3.getElementByTagName() -->
+ <h2>My Learning Tasks</h2>
+ <ul>
+    <li>Learn HTML</li>
+    <li>Learn CSS</li>
+    <li>Learn JavaScript</li>
+    <li>Practice DOM</li>
+ </ul>
+
+<button onclick="countTask()">Count Tasks</button>
+<p id="taskResult"></p>
+
+<!-- 4.querySelector() -->
+<h2>Student Profile</h2>
+
+<p class="profile">Student:Ram Charan</p>
+<p class="profile">Course;FullStack Development</p>
+
+<button onclick="changeFirstProfile()">Change First Profile</button>
+
+<!-- 5.querySelectorAll() -->
+ <h2>Complete Tasks</h2>
+
+ <p class="task">Complete HTML Assignment</p>
+ <p class="task">Complete CSS Assignment</p>
+ <p class="task">Complete JavaScript Assignment</p>
+
+<button onclick="completeTasks()">Complete All Tasks</button>
+
+
+    </div>
+
+
+    <script>
+        //1.getElementById()
+        function showname(){
+            let name = document.getElementById("student").value;
+            document.getElementById("message").innerText="Welcome, "+name+"!";
+        }
+        //2.getElementByClassName()
+        function heighlightCards(){
+            let cards = document.getElementsByClassName("card");
+
+            for(let i=0;i<cards.length;i++){
+                cards[i].classList.toggle("highlight");
+            }
+        }
+        //3.getElementByTagName()
+        function countTask(){
+            let tasks=document.getElementsByTagName("li");
+            document.getElementById("taskResult").innerHTML="Total Task:"+tasks.length;
+
+        }
+        //4.querySelector()
+        function changeFirstProfile(){
+            let firstprofile=document.querySelector(".profile")
+            firstprofile.innerText="Student:JavaScript Learner !"
+        }
+        //5.querySelectorAll()
+        function completeTasks(){
+            let tasks=document.querySelectorAll(".task")
+            tasks.forEach(function(task){
+                task.classList.toggle("complted")
+            })
+        }
+
+
+
+    </script>
+
+
+</body>
+</html>
